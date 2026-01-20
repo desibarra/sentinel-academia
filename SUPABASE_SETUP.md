@@ -30,14 +30,14 @@ Una vez que el proyecto esté listo:
 
 ### Project URL
 ```
-https://xxxxxxxxxxxxx.supabase.co
+sb_publishable_X4nAr8BQNiKsw2IbJEMG8g_Odi0SVLF
 ```
 
 ### API Keys
 
 #### anon/public key (safe to use in browser)
 ```
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+https://xauosrttzwllwgauavya.supabas
 ```
 
 #### service_role key (NEVER expose in browser!)
