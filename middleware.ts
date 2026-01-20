@@ -2,12 +2,14 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+    // Create response
     let response = NextResponse.next({
         request: {
             headers: request.headers,
         },
     })
 
+    // Create Supabase client
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -17,7 +19,7 @@ export async function middleware(request: NextRequest) {
                     return request.cookies.getAll()
                 },
                 setAll(cookiesToSet) {
-                    cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+                    cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
                     response = NextResponse.next({
                         request,
                     })
@@ -29,26 +31,17 @@ export async function middleware(request: NextRequest) {
         }
     )
 
-    // Refresh session if expired - required for Server Components
-    const { data: { session } } = await supabase.auth.getSession()
+    // Get session
+    const { data: { user } } = await supabase.auth.getUser()
 
-    // Protected routes - require authentication
-    if (request.nextUrl.pathname.startsWith('/dashboard') ||
-        request.nextUrl.pathname.startsWith('/onboarding')) {
-        if (!session) {
-            // Redirect to login with return URL
-            const redirectUrl = new URL('/auth/login', request.url)
-            redirectUrl.searchParams.set('redirect', request.nextUrl.pathname)
-            return NextResponse.redirect(redirectUrl)
-        }
+    // Protect dashboard routes
+    if (request.nextUrl.pathname.startsWith('/dashboard') && !user) {
+        return NextResponse.redirect(new URL('/auth/login', request.url))
     }
 
-    // Auth routes - redirect if already authenticated
-    if (request.nextUrl.pathname.startsWith('/auth/login') ||
-        request.nextUrl.pathname.startsWith('/auth/register')) {
-        if (session) {
-            return NextResponse.redirect(new URL('/dashboard', request.url))
-        }
+    // Redirect authenticated users from auth pages
+    if (request.nextUrl.pathname.startsWith('/auth') && user) {
+        return NextResponse.redirect(new URL('/dashboard', request.url))
     }
 
     return response
@@ -56,14 +49,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
     matcher: [
-        /*
-         * Match all request paths except:
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         * - public folder
-         * - api routes
-         */
-        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api).*)',
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }
