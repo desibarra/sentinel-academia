@@ -17,6 +17,38 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ---
 
+## [0.3.0] - 2026-01-20
+
+### ✨ Added - FASE DE INTELIGENCIA FISCAL Y BÓVEDA
+
+- **Dashboard AI Widget:**
+  - Panel "Centro de Comando" en Dashboard.
+  - Lógica híbrida: Alertas críticas (Reglas) + Análisis de IA (Mock).
+  - Estados: Idle, Loading, Ready con feedback visual premium.
+
+- **Tutor Contextual de Curso:**
+  - Nuevo widget vertical `CourseAIWidget` en vista de lecciones.
+  - Detecta contexto del curso y cruza con alertas activas del usuario.
+  - Modo "Antes de completar": Ayuda a entender conceptos.
+  - Modo "Después de completar": Sugiere pasos de implementación.
+
+- **Bóveda Inteligente (Smart Vault):**
+  - Nueva arquitectura en `/dashboard/vault`.
+  - Componente `VaultLayout` unificado con lista y asistente lateral.
+  - Filtrado instantáneo por nivel de suscripción y categoría.
+  - Asistente: Explica utilidad y riesgos cubiertos por cada documento.
+
+- **Sistema de Progreso:**
+  - Server Action `toggleLessonCompletion` con revalidación de caché.
+  - UI Optimista en botón de "Marcar como Completada".
+
+- **Servicios:**
+  - `recommendation-service.ts`: Centraliza la lógica de sugerencias.
+  - `vault-service.ts`: Abstracción limpia para fetch de documentos.
+  - `mock-service.ts`: Simulación realista de LLM con latencia y respuestas contextuales.
+
+---
+
 ## [0.2.0] - 2026-01-19
 
 ### ✨ Added - FASE 0: PREPARACIÓN Y LIMPIEZA

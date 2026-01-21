@@ -1,82 +1,52 @@
 import { CourseCard } from "@/components/dashboard/course-card"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-
-const allCourses = [
-  {
-    id: "1",
-    title: "Blindaje Fiscal 360: Documentacion de Materialidad",
-    thumbnail: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=500&fit=crop",
-    difficulty: "advanced" as const,
-    progress: 75,
-    participants: [
-      { name: "Roberto M", avatar: "" },
-      { name: "Maria G", avatar: "" },
-      { name: "Carlos L", avatar: "" },
-      { name: "Ana P", avatar: "" }
-    ],
-    category: "blindaje"
-  },
-  {
-    id: "2",
-    title: "Gobierno Corporativo Estrategico para PyMEs",
-    thumbnail: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=500&fit=crop",
-    difficulty: "intermediate" as const,
-    progress: 42,
-    participants: [
-      { name: "Luis H", avatar: "" },
-      { name: "Sofia R", avatar: "" }
-    ],
-    category: "gobierno"
-  },
-  {
-    id: "3",
-    title: "Compliance Corporativo y Oficial de Cumplimiento",
-    thumbnail: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&h=500&fit=crop",
-    difficulty: "beginner" as const,
-    progress: 88,
-    participants: [
-      { name: "Pedro V", avatar: "" },
-      { name: "Elena S", avatar: "" },
-      { name: "Jorge M", avatar: "" }
-    ],
-    category: "compliance"
-  },
-  {
-    id: "4",
-    title: "Legado y Sucesion sin Drama",
-    thumbnail: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=800&h=500&fit=crop",
-    difficulty: "intermediate" as const,
-    progress: 0,
-    participants: [
-      { name: "Fernando R", avatar: "" }
-    ],
-    category: "sucesion"
-  },
-  {
-    id: "5",
-    title: "Futuro Fiscal 2026-2027: TaxTech y Ultrafiscalizacion",
-    thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop",
-    difficulty: "advanced" as const,
-    progress: 15,
-    participants: [
-      { name: "Andrea M", avatar: "" },
-      { name: "Ricardo T", avatar: "" }
-    ],
-    category: "futuro"
-  }
-]
+import { createClient } from "@/lib/supabase/server"
 
 const categories = [
   { id: "all", label: "Todos" },
-  { id: "gobierno", label: "Gobierno Corporativo" },
-  { id: "blindaje", label: "Blindaje Fiscal" },
+  { id: "gobierno_corporativo", label: "Gobierno Corporativo" },
+  { id: "blindaje_fiscal", label: "Blindaje Fiscal" },
   { id: "compliance", label: "Compliance" },
-  { id: "sucesion", label: "Sucesion" },
+  { id: "sucesion", label: "Sucesion" }, // Note: Need to check if this category exists in DB or map it
   { id: "futuro", label: "Futuro Fiscal" }
 ]
 
-export default function CoursesPage() {
+export default async function CoursesPage() {
+  const supabase = await createClient()
+
+  // Authenticate (technically handled by middleware/layout, but good practice to get user context for progress)
+  const { data: { user } } = await supabase.auth.getUser()
+
+  // Fetch Courses
+  const { data: courses, error } = await supabase
+    .from("courses")
+    .select("*")
+    .eq("is_published", true)
+    .order("order_index")
+
+  if (error) {
+    console.error("Error loading courses:", error)
+  }
+
+  // Fetch Progress for these courses if user exists
+  let courseProgressMap: Record<string, number> = {}
+  if (user && courses && courses.length > 0) {
+    const { data: progressData } = await supabase
+      .from("user_progress")
+      .select("course_id, progress_percentage")
+      .eq("user_id", user.id)
+      .in("course_id", courses.map(c => c.id))
+
+    if (progressData) {
+      progressData.forEach(p => {
+        courseProgressMap[p.course_id] = p.progress_percentage || 0
+      })
+    }
+  }
+
+  const courseList = courses || []
+
   return (
     <div className="space-y-8">
       <div>
@@ -85,8 +55,8 @@ export default function CoursesPage() {
           Explora todos los modulos disponibles para tu plan de suscripcion.
         </p>
       </div>
-      
-      {/* Category Filters */}
+
+      {/* Category Filters (Static for now, could be made interactive with search params) */}
       <div className="flex flex-wrap gap-2">
         {categories.map((category, index) => (
           <Badge
@@ -101,20 +71,26 @@ export default function CoursesPage() {
           </Badge>
         ))}
       </div>
-      
+
       {/* Courses Grid */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {allCourses.map((course) => (
-          <CourseCard
-            key={course.id}
-            id={course.id}
-            title={course.title}
-            thumbnail={course.thumbnail}
-            difficulty={course.difficulty}
-            progress={course.progress}
-            participants={course.participants}
-          />
-        ))}
+        {courseList.length > 0 ? (
+          courseList.map((course) => (
+            <CourseCard
+              key={course.id}
+              id={course.id}
+              title={course.title}
+              thumbnail={course.thumbnail_url || undefined}
+              difficulty={course.difficulty as "beginner" | "intermediate" | "advanced"}
+              progress={courseProgressMap[course.id] || 0}
+              participants={[]} // Placeholder
+            />
+          ))
+        ) : (
+          <div className="col-span-full py-12 text-center">
+            <p className="text-muted-foreground">No se encontraron cursos disponibles en este momento.</p>
+          </div>
+        )}
       </div>
     </div>
   )

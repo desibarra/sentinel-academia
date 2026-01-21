@@ -3,11 +3,11 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Users, 
-  FileBox, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  Users,
+  FileBox,
   Settings,
   LogOut,
   Shield,
@@ -19,9 +19,9 @@ import { Progress } from "@/components/ui/progress"
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Mis Cursos", href: "/dashboard/courses", icon: BookOpen },
-  { name: "Mentores", href: "/dashboard/mentors", icon: Users },
-  { name: "Recursos", href: "/dashboard/resources", icon: FileBox },
-  { name: "Configuracion", href: "/dashboard/settings", icon: Settings },
+  { name: "Bóveda Digital", href: "/dashboard/vault", icon: FileBox },
+  // { name: "Mentores", href: "/dashboard/mentors", icon: Users },
+  // { name: "Configuracion", href: "/dashboard/settings", icon: Settings },
 ]
 
 interface SidebarProps {
@@ -30,7 +30,7 @@ interface SidebarProps {
 
 export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname()
-  
+
   return (
     <aside className={cn(
       "flex h-screen w-64 flex-col bg-sidebar border-r border-sidebar-border",
@@ -46,7 +46,7 @@ export function Sidebar({ className }: SidebarProps) {
           <p className="text-xs font-medium text-primary">ACADEMIA FISCAL</p>
         </div>
       </div>
-      
+
       {/* Navigation */}
       <nav className="flex-1 space-y-1 px-3 py-4">
         {navigation.map((item) => {
@@ -57,8 +57,8 @@ export function Sidebar({ className }: SidebarProps) {
               href={item.href}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                isActive 
-                  ? "bg-primary/10 text-primary" 
+                isActive
+                  ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
               )}
             >
@@ -71,7 +71,7 @@ export function Sidebar({ className }: SidebarProps) {
           )
         })}
       </nav>
-      
+
       {/* Progress Widget */}
       <div className="mx-3 mb-4 rounded-xl bg-surface-elevated p-4">
         <div className="mb-2 flex items-center justify-between">
@@ -84,15 +84,15 @@ export function Sidebar({ className }: SidebarProps) {
           <span className="text-3xl font-bold text-foreground">78%</span>
         </div>
         <Progress value={78} className="h-2 mb-4" />
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-transparent"
         >
           <TrendingUp className="mr-2 h-4 w-4" />
           Ver Analiticas
         </Button>
       </div>
-      
+
       {/* Sign Out */}
       <div className="border-t border-sidebar-border p-3">
         <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground">

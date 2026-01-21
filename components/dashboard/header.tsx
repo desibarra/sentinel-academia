@@ -8,32 +8,32 @@ import { Badge } from "@/components/ui/badge"
 
 interface HeaderProps {
   userName?: string
-  userAvatar?: string
-  userTier?: "free" | "protector" | "estratega"
+  userAvatar?: string | null
+  userTier?: "explorador" | "protector" | "estratega"
 }
 
-export function Header({ 
-  userName = "Alex Sterling", 
+export function Header({
+  userName = "Alex Sterling",
   userAvatar,
   userTier = "estratega"
 }: HeaderProps) {
   const tierLabels = {
-    free: "Explorador",
+    explorador: "Explorador",
     protector: "Protector",
     estratega: "VIP"
   }
-  
+
   return (
     <header className="flex h-16 items-center justify-between border-b border-border bg-background px-6">
       {/* Search */}
       <div className="relative w-full max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input 
+        <Input
           placeholder="Buscar cursos, mentores o temas..."
           className="pl-10 bg-secondary border-0 focus-visible:ring-primary"
         />
       </div>
-      
+
       {/* Actions */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
@@ -42,14 +42,14 @@ export function Header({
             3
           </span>
         </Button>
-        
+
         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
           <MessageSquare className="h-5 w-5" />
         </Button>
-        
+
         <div className="flex items-center gap-3 pl-2 border-l border-border">
-          <Badge 
-            variant="outline" 
+          <Badge
+            variant="outline"
             className="border-primary/50 bg-primary/10 text-primary font-semibold"
           >
             {tierLabels[userTier]}

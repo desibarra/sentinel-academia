@@ -4,7 +4,7 @@ import { Lexend } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const lexend = Lexend({ 
+const lexend = Lexend({
   subsets: ["latin"],
   variable: '--font-lexend'
 })
@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="dark">
-      <body className={`${lexend.variable} font-sans antialiased`}>
+      <body className={`${lexend.variable} font-sans antialiased`} suppressHydrationWarning>
         {children}
         <Analytics />
       </body>
